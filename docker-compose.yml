@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: talentmatch
+      MYSQL_USER: ats_user
+      MYSQL_PASSWORD: local_demo_password
+      MYSQL_ROOT_PASSWORD: local_root_password
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-plocal_root_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  web:
+    build: .
+    ports: ["5000:5000"]
+    environment:
+      DATABASE_URL: mysql+pymysql://ats_user:local_demo_password@db:3306/talentmatch
+      FLASK_SECRET_KEY: replace-before-deploy
+      JWT_SECRET_KEY: replace-before-deploy
+    volumes: ["./uploads:/app/uploads","./reports:/app/reports"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  mysql-data:
